@@ -1,8 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1015">
-<meta name="description" content="How I built Forge, an event-driven C TCP server with epoll, binary protocol framing, testing and private administration."><meta property="og:title" content="Forge — Engineering Case Study | Sidhant Pandey"><meta property="og:description" content="How I built Forge, an event-driven C TCP server with epoll, binary protocol framing, testing and private administration."><meta property="og:type" content="article">
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../case-studies.css"><script defer src="../script.js"></script><title>Forge — Engineering Case Study | Sidhant Pandey</title></head>
+<meta name="description" content="Forge engineering case study: Linux epoll, non-blocking TCP sockets, binary protocol, testing, Docker deployment and private management via SSH."><meta property="og:title" content="Forge — C TCP Server &amp; Linux epoll | Sidhant Pandey"><meta property="og:description" content="Forge engineering case study: Linux epoll, non-blocking TCP sockets, binary protocol, testing, Docker deployment and private management via SSH."><meta property="og:type" content="article">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../case-studies.css"><script defer src="../script.js"></script><title>Forge — C TCP Server &amp; Linux epoll | Sidhant Pandey</title>
+<link rel="canonical" href="https://siddy-stack.github.io/projects/forge.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:url" content="https://siddy-stack.github.io/projects/forge.html">
+<meta property="og:site_name" content="Sidhant Pandey | Developer Portfolio">
+<meta property="og:image" content="https://siddy-stack.github.io/assets/forge-dashboard-demo.png">
+<meta property="og:image:alt" content="Original project UI with clearly labeled demonstration data">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Forge — C TCP Server &amp; Linux epoll | Sidhant Pandey">
+<meta name="twitter:description" content="Forge engineering case study: Linux epoll, non-blocking TCP sockets, binary protocol, testing, Docker deployment and private management via SSH.">
+<meta name="twitter:image" content="https://siddy-stack.github.io/assets/forge-dashboard-demo.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Forge","url":"https://siddy-stack.github.io/projects/forge.html","description":"Forge engineering case study: Linux epoll, non-blocking TCP sockets, binary protocol, testing, Docker deployment and private management via SSH.","codeRepository":"https://github.com/siddy-stack/Forge","programmingLanguage":"C","author":{"@type":"Person","name":"Sidhant Pandey","url":"https://siddy-stack.github.io/"}}</script>
+</head>
 <body class="case-page case-forge"><a class="skip-link" href="#main">Skip to content</a>
 <div class="page-grid" aria-hidden="true"></div>
 <header class="site-header" id="top"><div class="header-inner shell">
@@ -50,6 +62,9 @@
   <article class="case-feature"><div class="case-feature-index">03</div><h3>Managed connections</h3><p>A dedicated connection manager handles tracking, cleanup and a defined active-client capacity.</p></article>
   <article class="case-feature"><div class="case-feature-index">04</div><h3>Observable operations</h3><p>Metrics, a local dashboard and authenticated control actions support controlled administration without a public management port.</p></article>
 </div></div></section>
+<section class="case-section shell case-ui-section" aria-labelledby="forge-ui-heading">
+<div class="case-section-heading"><div><p class="case-section-label">PROJECT INTERFACE / ORIGINAL SOURCE</p><h2 id="forge-ui-heading">Inside the<br><em>control room.</em></h2></div><p>The dashboard is built into the C server and supports private, SSH-tunneled administration. This capture uses sample metrics, not production data.</p></div>
+<figure class="case-ui-frame"><img src="../assets/forge-dashboard-demo.png" alt="Forge Control Room dashboard showing service metrics, status and navigation populated with sample metrics" loading="lazy" decoding="async" width="1380" height="870"><figcaption>Authentic Forge dashboard UI compiled from <a href="https://github.com/siddy-stack/Forge/blob/main/src/dashboard.c" target="_blank" rel="noopener noreferrer">src/dashboard.c</a>. Clearly labeled demonstration data; no live AWS dashboard or private credentials are shown.</figcaption></figure></section>
 <section class="case-section shell" aria-labelledby="forge-decisions"><div class="case-section-heading"><div><p class="case-section-label">03 / ENGINEERING DECISIONS</p><h2 id="forge-decisions">The details<br><em>that mattered.</em></h2></div><p>Practical choices made while moving from a socket experiment toward a deployed service.</p></div>
 <div class="decision-grid">
   <article class="decision-card"><span>PROTOCOL</span><h3>Explicit boundaries instead of newline framing.</h3><p>The protocol uses a 16-byte header with a magic value, version, message type and payload length. Separating framing from transport simplifies parsing and tests.</p><div class="decision-code"><span>MAGIC <b>0x4647</b></span><span>VERSION <b>1</b></span><span>HEADER <b>16 bytes</b></span></div></article>
