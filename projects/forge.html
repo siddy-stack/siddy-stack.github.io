@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1015">
+<meta name="description" content="How I built Forge, an event-driven C TCP server with epoll, binary protocol framing, testing and private administration."><meta property="og:title" content="Forge — Engineering Case Study | Sidhant Pandey"><meta property="og:description" content="How I built Forge, an event-driven C TCP server with epoll, binary protocol framing, testing and private administration."><meta property="og:type" content="article">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../case-studies.css"><script defer src="../script.js"></script><title>Forge — Engineering Case Study | Sidhant Pandey</title></head>
+<body class="case-page case-forge"><a class="skip-link" href="#main">Skip to content</a>
+<div class="page-grid" aria-hidden="true"></div>
+<header class="site-header" id="top"><div class="header-inner shell">
+<a href="../index.html" class="brand" aria-label="Sidhant Pandey, home"><span class="brand-symbol">s<span class="brand-dot">.</span></span><span class="brand-label">sidhant<span class="brand-muted">/dev</span></span></a>
+<nav id="primary-nav" class="nav-links" aria-label="Main navigation"><a href="../index.html#work">Work</a><a href="../index.html#about">About</a><a href="../index.html#experience">Experience</a><a href="../index.html#contact">Contact</a></nav>
+<div class="header-actions"><button class="icon-button theme-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg></button><a class="header-contact" href="https://github.com/siddy-stack" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><button class="icon-button menu-button" type="button" id="menu-toggle" aria-label="Open navigation" aria-controls="primary-nav" aria-expanded="false"><span></span><span></span><span></span></button></div>
+</div></header>
+<main id="main">
+<section class="case-hero shell">
+  <div class="case-breadcrumb"><a href="../index.html#work">← All projects</a><span>/</span><span>01 — SYSTEMS ENGINEERING</span></div>
+  <div class="case-hero-grid">
+    <div><p class="case-overline"><span class="case-live-dot"></span> C17 / LINUX / NETWORKING</p>
+      <h1>Forge<span class="case-accent">.</span><small>From raw sockets to a managed TCP server.</small></h1>
+      <p class="case-deck">A ground-up, event-driven server in C built to understand the hard parts of networked systems: partial I/O, protocol framing, connection lifecycles, capacity limits, and safe operational control.</p>
+      <div class="case-hero-actions"><a class="button button-primary" href="https://github.com/siddy-stack/Forge" target="_blank" rel="noopener noreferrer">View source code <span aria-hidden="true">↗</span></a><a class="button button-outline" href="#architecture">Explore architecture <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <aside class="case-hero-aside" aria-label="Project facts"><div class="case-index">F / 001</div><dl><div><dt>Role</dt><dd>Independent project</dd></div><div><dt>Language</dt><dd>C17</dd></div><div><dt>Core</dt><dd>Linux epoll · TCP</dd></div><div><dt>Tooling</dt><dd>CMake · Docker · GitHub Actions</dd></div><div><dt>Deployment</dt><dd>Linux / AWS EC2</dd></div><div><dt>Status</dt><dd>Active development</dd></div></dl></aside>
+  </div>
+</section>
+<div class="case-ribbon"><div class="shell"><span>SOCKETS</span><i></i><span>EPOLL</span><i></i><span>BINARY FRAMING</span><i></i><span>CI / TESTING</span><i></i><span>PRIVATE MANAGEMENT</span></div></div>
+<section class="case-section shell case-intro-grid" aria-labelledby="forge-problem"><div class="case-section-label">01 / THE PROBLEM</div><div>
+  <h2 id="forge-problem">TCP is a stream.<br><em>Not a message queue.</em></h2>
+  <p>A TCP connection can split a message across reads, combine messages in one read, or accept only part of a write. The project began with a simple server and evolved into a modular framework designed to handle these realities without blocking the entire process.</p>
+  <p>The engineering objective wasn't a feature-heavy game backend. It was to make the networking foundation observable, testable and robust enough to explore how production servers behave under load.</p>
+  <div class="case-callout"><span>DESIGN CONSTRAINT</span><strong>Preserve responsiveness across many clients without creating one thread per connection.</strong></div>
+</div></section>
+<section class="case-section case-section-tinted" id="architecture" aria-labelledby="forge-architecture"><div class="shell"><div class="case-section-heading"><div><p class="case-section-label">02 / THE ARCHITECTURE</p><h2 id="forge-architecture">One event loop.<br><em>Clear boundaries.</em></h2></div><p>Conceptual flow based on the repository's networking, protocol, connection and management modules.</p></div>
+<figure class="arch-board" aria-label="Forge TCP message processing architecture">
+  <div class="arch-board-top"><span>FORGE / MESSAGE LIFECYCLE</span><span>C17 — LINUX EPOLL</span></div>
+  <div class="arch-grid">
+    <div class="arch-node"><span class="arch-no">01 / INGRESS</span><strong>TCP clients</strong><small>Concurrent connections</small></div>
+    <div class="arch-arrow" aria-hidden="true">→</div>
+    <div class="arch-node arch-highlight"><span class="arch-no">02 / SCHEDULING</span><strong>epoll loop</strong><small>EPOLLIN · EPOLLOUT</small></div>
+    <div class="arch-arrow" aria-hidden="true">→</div>
+    <div class="arch-node"><span class="arch-no">03 / FRAMING</span><strong>Binary protocol</strong><small>Header + payload</small></div>
+    <div class="arch-arrow" aria-hidden="true">→</div>
+    <div class="arch-node"><span class="arch-no">04 / DELIVERY</span><strong>Dispatcher</strong><small>Buffered reply queue</small></div>
+  </div>
+  <div class="arch-subline"><span>CONNECTION MANAGER · BUFFER OWNERSHIP · METRICS</span><span>↳ PRIVATE MANAGEMENT API / DASHBOARD</span></div>
+  <figcaption>Architecture illustration, not a screenshot of the live service. Connection state and output buffers are managed across callbacks.</figcaption>
+</figure>
+<div class="case-feature-grid">
+  <article class="case-feature"><div class="case-feature-index">01</div><h3>Non-blocking I/O</h3><p>Linux <code>epoll</code> multiplexes events for multiple sockets while reads and writes use per-connection buffers.</p></article>
+  <article class="case-feature"><div class="case-feature-index">02</div><h3>Protocol framing</h3><p>A versioned binary header separates messages from the byte stream. Fragmented and combined inputs can be parsed safely.</p></article>
+  <article class="case-feature"><div class="case-feature-index">03</div><h3>Managed connections</h3><p>A dedicated connection manager handles tracking, cleanup and a defined active-client capacity.</p></article>
+  <article class="case-feature"><div class="case-feature-index">04</div><h3>Observable operations</h3><p>Metrics, a local dashboard and authenticated control actions support controlled administration without a public management port.</p></article>
+</div></div></section>
+<section class="case-section shell" aria-labelledby="forge-decisions"><div class="case-section-heading"><div><p class="case-section-label">03 / ENGINEERING DECISIONS</p><h2 id="forge-decisions">The details<br><em>that mattered.</em></h2></div><p>Practical choices made while moving from a socket experiment toward a deployed service.</p></div>
+<div class="decision-grid">
+  <article class="decision-card"><span>PROTOCOL</span><h3>Explicit boundaries instead of newline framing.</h3><p>The protocol uses a 16-byte header with a magic value, version, message type and payload length. Separating framing from transport simplifies parsing and tests.</p><div class="decision-code"><span>MAGIC <b>0x4647</b></span><span>VERSION <b>1</b></span><span>HEADER <b>16 bytes</b></span></div></article>
+  <article class="decision-card"><span>RELIABILITY</span><h3>Test what the network actually does.</h3><p>Unit and integration coverage checks framing, connection handling and fragmented messages. Stress tools exercise graceful capacity limits rather than assuming all attempted connections are active.</p><div class="decision-code"><span>ACTIVE LIMIT <b>1,024</b></span><span>STRESS PROFILES <b>100 → 10,000</b></span></div></article>
+  <article class="decision-card"><span>OPERATIONS</span><h3>Keep the dashboard behind an SSH boundary.</h3><p>The management API stays on loopback. Remote operation uses SSH forwarding and a separate management token for administrative actions. The bridge was moved into the server container to recover cleanly after a Docker restart.</p><div class="decision-code"><span>ACCESS <b>SSH tunnel</b></span><span>ADMIN <b>Token-protected</b></span></div></article>
+</div></section>
+<section class="case-section case-section-tinted" aria-labelledby="forge-quality"><div class="shell"><div class="case-section-heading"><div><p class="case-section-label">04 / VALIDATION</p><h2 id="forge-quality">Built to be<br><em>challenged.</em></h2></div><p>Checks implemented in the repository, with successful workflow runs verified against its current main branch.</p></div>
+<div class="proof-grid"><div><span class="proof-num">06</span><strong>Unit-test executables</strong><p>Protocol, connection, manager, client handler, management API and metrics modules.</p></div><div><span class="proof-num">10k</span><strong>Connections attempted</strong><p>Maximum stress-test profile; the supported active-client limit is 1,024, not 10,000.</p></div><div><span class="proof-num">02</span><strong>Passing CI workflows</strong><p>Audit and deployment validation on the December 26, 2026 main-branch revision.</p></div></div>
+<div class="case-proof-links"><a href="https://github.com/siddy-stack/Forge/actions/runs/51968039083" target="_blank" rel="noopener noreferrer">Audit workflow evidence ↗</a><a href="https://github.com/siddy-stack/Forge/actions/runs/51968039175" target="_blank" rel="noopener noreferrer">Deployment validation ↗</a><a href="https://github.com/siddy-stack/Forge/tree/main/tests" target="_blank" rel="noopener noreferrer">Read the tests ↗</a></div>
+</div></section>
+<section class="case-section shell" aria-labelledby="forge-reflection"><div class="case-outcome"><div><p class="case-section-label">05 / REFLECTION</p><h2 id="forge-reflection">A systems project,<br><em>not a scalability claim.</em></h2></div><div><p>Forge is a working foundation for exploring event-driven server engineering. The most valuable learning has come from building and testing edge cases: partial writes, fragmented frames, connection saturation, paused acceptance, and service restart behavior.</p><p><strong>Current boundaries:</strong> active-client capacity is capped at 1,024; sessions are in memory; this is not a publicly exposed administration service; and the raw TCP path is not a production-ready secure multiplayer platform.</p><p class="case-next">Next directions: protocol evolution, stronger operational observability, and load characterization with reproducible evidence.</p></div></div>
+<div class="case-next-project"><div><small>UP NEXT / BACKEND ENGINEERING</small><strong>Rust GitHub Bot <span>↗</span></strong><p>Confidence-based repository resolution with Rust and Axum.</p></div><a href="rust-github-bot.html" class="button button-outline">Read case study <span aria-hidden="true">↗</span></a></div></section>
+</main><footer class="site-footer"><div class="shell footer-inner"><a href="../index.html" class="footer-brand" aria-label="Back to portfolio">s<span>.</span></a><span>Built to understand the details.</span><span>© <span id="year">2026</span> Sidhant Pandey <a href="#top" aria-label="Back to top">↑</a></span></div></footer></body></html>
